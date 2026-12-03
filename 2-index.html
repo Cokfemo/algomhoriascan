@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Scan Impa">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Algomhoria Scan Impa</title>
+<style>
+:root{--bg:#0a0a0a;--g1:#141414;--g2:#1d1d1d;--g3:#2a2a2a;--g4:#6b6b6b;--g5:#a8a8a8;--fg:#ececec;--acc:#b8ff2c}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Kufi Arabic","Noto Sans Arabic",Roboto,sans-serif;overscroll-behavior:none}
+body{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.app{max-width:520px;margin:0 auto;height:100%;display:flex;flex-direction:column;position:relative}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px}
+.brand{font-weight:300;letter-spacing:1.5px;font-size:15px;color:var(--g5)}
+.brand b{color:var(--fg);font-weight:600}
+.lang{border:1px solid var(--g3);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--g5)}
+main{flex:1;overflow-y:auto;padding:0 18px 24px;-webkit-overflow-scrolling:touch}
+.hero{padding:28px 0 22px}
+.hero h1{font-size:34px;font-weight:300;letter-spacing:1px;line-height:1.15}
+.hero h1 b{font-weight:700;display:block}
+.hero p{color:var(--g4);margin-top:10px;font-size:15px}
+.big{width:100%;display:flex;align-items:center;gap:16px;text-align:start;background:linear-gradient(145deg,var(--g2),var(--g1));border:1px solid var(--g3);border-radius:22px;padding:22px 20px;margin-bottom:14px}
+.big:active{transform:scale(.98)}
+.big .ic{width:54px;height:54px;border-radius:16px;background:var(--bg);border:1px solid var(--g3);display:flex;align-items:center;justify-content:center;flex:none}
+.big svg{width:28px;height:28px;stroke:var(--fg);fill:none;stroke-width:1.6}
+.big .t{font-size:19px;font-weight:600}.big .s{font-size:13px;color:var(--g4);margin-top:3px}
+.inst{margin-top:6px;width:100%;border:1px dashed var(--g3);border-radius:16px;padding:14px;color:var(--g5);font-size:14px;display:none}
+.mem{margin-top:22px;font-size:12px;color:var(--g4);text-align:center}
+/* camera */
+.cam{position:fixed;inset:0;background:#000;z-index:20;display:none;flex-direction:column}
+.cam.on{display:flex}
+.cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+.camtop{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;z-index:2}
+.pill{background:#000a;backdrop-filter:blur(10px);border:1px solid #fff2;border-radius:999px;padding:8px 16px;font-size:14px;color:var(--fg)}
+.seg{display:flex;background:#000a;backdrop-filter:blur(10px);border:1px solid #fff2;border-radius:999px;padding:3px}
+.seg button{padding:7px 16px;border-radius:999px;font-size:14px;color:var(--g5)}
+.seg button.on{background:var(--fg);color:#000;font-weight:600}
+.camfoot{position:absolute;bottom:0;left:0;right:0;padding:16px 18px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(transparent,#000d);z-index:2}
+.tray{display:flex;gap:8px;overflow-x:auto;min-height:0;margin-bottom:14px}
+.tray img{width:50px;height:50px;object-fit:cover;border-radius:10px;border:1px solid #fff3;flex:none}
+.shutrow{display:flex;align-items:center;justify-content:space-between}
+.shut{width:78px;height:78px;border-radius:50%;border:3px solid var(--fg);display:flex;align-items:center;justify-content:center}
+.shut i{width:60px;height:60px;border-radius:50%;background:var(--fg);display:block}
+.shut:active i{transform:scale(.88)}
+.side{width:84px;font-size:14px;color:var(--g5)}
+.done{background:var(--acc);color:#000;border-radius:999px;padding:11px 16px;font-weight:700;font-size:15px;text-align:center;width:auto;min-width:84px}
+.done[disabled]{opacity:.3}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3}
+.flash.go{animation:fl .25s}
+@keyframes fl{0%{opacity:.75}100%{opacity:0}}
+.hint{position:absolute;top:50%;left:0;right:0;text-align:center;color:#fffa;font-size:14px;padding:0 30px}
+/* results */
+.topbar{display:flex;align-items:center;gap:10px;padding:4px 0 14px}
+.back{border:1px solid var(--g3);border-radius:999px;padding:8px 16px;font-size:14px;color:var(--g5)}
+.card{background:var(--g1);border:1px solid var(--g3);border-radius:20px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:12px;align-items:center}
+.row .you{width:76px;height:76px;object-fit:cover;border-radius:14px;border:1px solid var(--g3);flex:none}
+.codebox{flex:1;min-width:0}
+.codelbl{font-size:12px;color:var(--g4);letter-spacing:1px;text-transform:uppercase}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:46px;font-weight:800;letter-spacing:2px;color:var(--acc);line-height:1.05;direction:ltr;text-align:start;display:block;text-shadow:0 0 28px #b8ff2c40}
+.code.empty{font-size:22px;color:var(--g4);font-weight:500;text-shadow:none;letter-spacing:0}
+.cdesc{font-size:13px;color:var(--g5);margin-top:4px}
+.copied{font-size:12px;color:var(--acc);height:14px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:12px 0 4px}
+.sc{flex:none;width:92px;text-align:center;font-size:11px;color:var(--g4);line-height:1.25}
+.sc span{display:block;height:28px;overflow:hidden}
+.sc img{width:92px;height:92px;object-fit:cover;border-radius:12px;border:2px solid var(--g3);background:var(--g2);display:block;margin-bottom:4px}
+.sc.on img{border-color:var(--fg)}
+.sc.on{color:var(--fg)}
+.srch{width:100%;background:var(--g2);border:1px solid var(--g3);border-radius:12px;padding:11px 14px;color:var(--fg);font:inherit;font-size:15px;margin:10px 0 6px;outline:none}
+.vars{max-height:300px;overflow-y:auto;border-radius:12px}
+.v{display:flex;gap:10px;align-items:baseline;padding:11px 8px;border-bottom:1px solid var(--g2);width:100%;text-align:start}
+.v.on{background:var(--g2)}
+.v .c{font-family:ui-monospace,Menlo,monospace;font-size:15px;color:var(--fg);flex:none;font-weight:600;direction:ltr}
+.v .d{font-size:13px;color:var(--g5);direction:ltr;text-align:start}
+.v.on .c{color:var(--acc)}
+.thumbwrap{position:relative;width:100%;aspect-ratio:1.6;background:var(--g2);border-radius:14px;overflow:hidden;margin-top:10px}
+.thumbwrap img{width:100%;height:100%;object-fit:contain}
+.sum{margin:10px 0 14px;font-size:14px;color:var(--g5)}
+.copyall{width:100%;border:1px solid var(--g3);border-radius:14px;padding:13px;font-size:15px;margin:4px 0 12px}
+.load{position:fixed;inset:0;background:var(--bg);z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--g5);font-size:15px;text-align:center;padding:30px}
+.bar{width:200px;height:3px;background:var(--g3);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.sheet{position:fixed;inset:0;background:#000b;z-index:50;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet>div{background:var(--g1);border-radius:26px 26px 0 0;padding:26px 24px calc(env(safe-area-inset-bottom) + 26px);width:100%;max-width:520px;margin:0 auto;border:1px solid var(--g3)}
+.sheet h3{font-size:20px;margin-bottom:16px}
+.sheet ol{padding-inline-start:22px;color:var(--g5);line-height:2;font-size:16px}
+.sheet ol b{color:var(--fg)}
+.sheet .ok{margin-top:18px;width:100%;background:var(--fg);color:#000;border-radius:14px;padding:14px;font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--fg);color:#000;padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;display:none;font-weight:600}
+</style></head>
+<body>
+<div class="app" id="app">
+ <header><div class="brand">ALGOMHORIA <b>SCAN IMPA</b></div><button class="lang" id="lang">عربي</button></header>
+ <main id="main"></main>
+</div>
+<div class="cam" id="cam">
+ <video id="vid" playsinline muted autoplay></video>
+ <div class="camtop"><button class="pill" id="camx" data-i="back"></button><div class="seg" id="seg"><button data-m="one" data-i="one"></button><button data-m="multi" data-i="multi"></button></div></div>
+ <div class="flash" id="flash"></div>
+ <div class="camfoot"><div class="tray" id="tray"></div>
+  <div class="shutrow"><div class="side" id="cnt"></div><button class="shut" id="shut" aria-label="capture"><i></i></button><div style="width:84px;text-align:end"><button class="done" id="done" data-i="done"></button></div></div></div>
+</div>
+<div class="load" id="load"><div id="loadt"></div><div class="bar"><i id="bar"></i></div></div>
+<div class="sheet" id="sheet"><div><h3 data-i="insT"></h3><ol><li data-i="ins1"></li><li data-i="ins2"></li><li data-i="ins3"></li></ol><button class="ok" id="sheetok" data-i="gotit"></button></div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+<input type="file" id="fileUp" accept="image/*" multiple hidden>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/ort.min.js"></script>
+<script>
+'use strict';
+const MAXN=10;
+const T={en:{
+ title:'Scan.',title2:'Find the IMPA code.',sub:'Photograph a marine store item. Get the closest series and its code instantly.',
+ open:'Open camera',openS:'Take a photo of the item',up:'Upload photo',upS:'Pick from your gallery (up to 10)',
+ install:'Download the app',back:'Back',one:'One item',multi:'Multi item',done:'Done',
+ hintOne:'Point at the item and tap the shutter',hintMulti:'Snap up to 10 items, then tap Done',
+ count:n=>n+' / '+MAXN,limit:'Maximum 10 photos per session',
+ insT:'Add to Home Screen',ins1:'Tap the <b>Share</b> button in Safari',ins2:'Choose <b>Add to Home Screen</b>',ins3:'Tap <b>Add</b>',gotit:'Got it',
+ loading:'Preparing the scanner (first time only)…',loadErr:'Could not load the scanner. Check your connection and reload.',
+ code:'IMPA code',pick:'Pick the exact item below',noPick:'Pick item',tapCopy:'Tap to copy',copied:'Copied',
+ other:'Other matches',search:'Filter items (name or code)',match:p=>'Match '+p+'%',
+ results:'Results',newScan:'New scan',copyAll:'Copy all codes',items:n=>n+' items',
+ camDenied:'Camera not available. Using your phone camera app instead.',scanning:'Matching…',noItems:'No items',
+ similar:'Similar photo',by:'Best matches for your photo'
+},ar:{
+ title:'صوّر.',title2:'واحصل على كود IMPA.',sub:'صوّر أي صنف من مخزن السفينة، وهيطلعلك أقرب سيريز وكوده فورا.',
+ open:'افتح الكاميرا',openS:'صوّر الصنف',up:'ارفع صورة',upS:'اختار من المعرض (لحد 10)',
+ install:'نزّل التطبيق',back:'رجوع',one:'صنف واحد',multi:'أكتر من صنف',done:'تم',
+ hintOne:'وجّه على الصنف واضغط التصوير',hintMulti:'صوّر لحد 10 أصناف وبعدين اضغط تم',
+ count:n=>n+' / '+MAXN,limit:'الحد الأقصى 10 صور في الجلسة',
+ insT:'أضف للشاشة الرئيسية',ins1:'اضغط زر <b>مشاركة</b> في سفاري',ins2:'اختار <b>إضافة إلى الشاشة الرئيسية</b>',ins3:'اضغط <b>إضافة</b>',gotit:'تمام',
+ loading:'بنجهز الماسح (أول مرة بس)…',loadErr:'مقدرناش نحمل الماسح. اتأكد من النت وأعد التحميل.',
+ code:'كود IMPA',pick:'اختار الصنف بالظبط من تحت',noPick:'اختار الصنف',tapCopy:'اضغط للنسخ',copied:'اتنسخ',
+ other:'نتائج تانية',search:'فلتر الأصناف (اسم أو كود)',match:p=>'تطابق '+p+'٪',
+ results:'النتائج',newScan:'مسح جديد',copyAll:'انسخ كل الأكواد',items:n=>n+' صنف',
+ camDenied:'الكاميرا مش متاحة. هنستخدم كاميرا الموبايل.',scanning:'بنطابق…',noItems:'مفيش أصناف',
+ similar:'صورة مشابهة',by:'أقرب نتائج لصورتك'
+}};
+let L=localStorage.getItem('lang')||((navigator.language||'').startsWith('ar')?'ar':'en');
+const t=(k,...a)=>{const v=T[L][k];return typeof v==='function'?v(...a):v};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function applyLang(){document.documentElement.lang=L;document.documentElement.dir=L==='ar'?'rtl':'ltr';$('#lang').textContent=L==='ar'?'English':'عربي';
+ document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=t(e.dataset.i));updCam();render()}
+$('#lang').onclick=()=>{L=L==='ar'?'en':'ar';localStorage.setItem('lang',L);applyLang()};
+function toast(m){const e=$('#toast');e.textContent=m;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1600)}
+/* ---------- data + model ---------- */
+let TH=null,THC={},D=null,BYS=null,BYB=null,TILES=null,EMB=null,TXT=null,SESS=null,ready=null;
+function prog(p,m){$('#bar').style.width=p+'%';if(m)$('#loadt').textContent=m}
+async function init(){
+ prog(2,t('loading'));
+ ort.env.wasm.wasmPaths='https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.2/dist/';
+ ort.env.wasm.numThreads=1;
+ const [s,ti,eb,tb]=await Promise.all([Promise.all([0,1].map(i=>fetch('j'+i+'.bin').then(r=>r.arrayBuffer()))).then(a=>JSON.parse(new TextDecoder().decode(new Uint8Array([...new Uint8Array(a[0]),...new Uint8Array(a[1])])))),fetch('tiles.json').then(r=>r.json()),Promise.all([0,1].map(i=>fetch('e'+i+'.bin').then(r=>r.arrayBuffer()))).then(a=>{const o=new Uint8Array(a[0].byteLength+a[1].byteLength);o.set(new Uint8Array(a[0]));o.set(new Uint8Array(a[1]),a[0].byteLength);return o.buffer}),fetch('text.bin').then(r=>r.arrayBuffer())]);
+ TH=await fetch('thumbs.json').then(r=>r.json());D=s;TILES=ti.t;EMB=new Int8Array(eb);TXT=new Int8Array(tb);BYS=D.p.map(()=>[]);BYB=D.b.map(()=>[]);
+ D.i.forEach((x,k)=>{if(x[3]>=0)BYS[x[3]].push(k);if(x[4]>=0)BYB[x[4]].push(k)});prog(25);
+ const parts=[];let got=0;const len=89117001;
+ for(let n=0;n<23;n++){const r=await fetch('m'+String(n).padStart(2,'0')+'.bin');const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;prog(25+65*Math.min(1,got/len))}}
+ const buf=new Uint8Array(got);let o=0;for(const p of parts){buf.set(p,o);o+=p.length}
+ prog(92);SESS=await ort.InferenceSession.create(buf,{executionProviders:['wasm']});prog(100);
+ $('#load').style.display='none';
+}
+const MEAN=[0.48145466,0.4578275,0.40821073],STD=[0.26862954,0.26130258,0.27577711];
+function toTensor(cv){const d=cv.getContext('2d').getImageData(0,0,224,224).data;const a=new Float32Array(3*224*224);
+ for(let i=0;i<224*224;i++)for(let c=0;c<3;c++)a[c*224*224+i]=(d[i*4+c]/255-MEAN[c])/STD[c];return new ort.Tensor('float32',a,[1,3,224,224])}
+function squareCanvas(img,w,h,mode){const cv=document.createElement('canvas');cv.width=cv.height=224;const g=cv.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,224,224);
+ if(mode==='pad'){const s=224/Math.max(w,h);g.drawImage(img,(224-w*s)/2,(224-h*s)/2,w*s,h*s)}
+ else{const s=Math.min(w,h);g.drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,224,224)}return cv}
+async function embed(img,w,h){const out=[];for(const m of ['pad','crop']){const r=await SESS.run({pixel_values:toTensor(squareCanvas(img,w,h,m))});const e=r.image_embeds.data;let n=0;for(const v of e)n+=v*v;n=Math.sqrt(n);out.push(Array.from(e,v=>v/n))}return out}
+function dotTop(M,n,vecs,k){const best=new Float32Array(n).fill(-9);
+ for(const v of vecs){for(let i=0;i<n;i++){let x=0,o=i*512;for(let j=0;j<512;j++)x+=M[o+j]*v[j];x/=127;if(x>best[i])best[i]=x}}return best}
+function match(vecs){
+ // text: photo vs item names (zero-shot), image: photo vs catalog photos
+ const tb=dotTop(TXT,D.b.length,vecs),ti=dotTop(EMB,TILES.length,vecs);
+ const T=[...tb.keys()].filter(i=>BYB[i].length).sort((a,b)=>tb[b]-tb[a]).slice(0,5);
+ const bs=new Map(),bt=new Map();for(let i=0;i<TILES.length;i++){const p=TILES[i];if(!(bs.get(p)>=ti[i])){bs.set(p,ti[i]);bt.set(p,i)}}
+ const I=[...bs.entries()].sort((a,b)=>b[1]-a[1]).slice(0,3);
+ const out=T.map(i=>({k:'b',id:i,s:tb[i],name:D.b[i]}));
+ I.forEach(([p,s])=>out.push({k:'s',id:p,s,name:'',tile:bt.get(p)}));return out}
+function itemsOf(c){return (c.k==='b'?BYB[c.id]:BYS[c.id]).map(k=>D.i[k])}
+function thumbOf(c){let idx=-1;if(c.k==='s'){idx=(c.tile>=6101&&TH.ix[TH.np+c.tile-6101][2]>0)?TH.np+c.tile-6101:c.id}else{const cnt={};for(const k of BYB[c.id]){const p=D.i[k][3];if(p>=0)cnt[p]=(cnt[p]||0)+1}const e=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];idx=e?+e[0]:-1}return idx}
+async function hydrate(){for(const im of document.querySelectorAll('img[data-th]')){const idx=+im.dataset.th;im.removeAttribute('data-th');if(idx<0){im.src='icon-192.png';continue}
+ if(!THC[idx]){const [c,o,l]=TH.ix[idx];THC[idx]=fetch('t'+String(c).padStart(2,'0')+'.bin',{headers:{Range:'bytes='+o+'-'+(o+l-1)}}).then(r=>r.arrayBuffer()).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'})))}
+ THC[idx].then(u=>im.src=u)}}
+function labelOf(c){return c.k==='b'?c.name:t('similar')}
+async function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src})}
+function shrink(img,max){const s=Math.min(1,max/Math.max(img.naturalWidth||img.videoWidth,img.naturalHeight||img.videoHeight));const w=Math.round((img.naturalWidth||img.videoWidth)*s),h=Math.round((img.naturalHeight||img.videoHeight)*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);return c}
+/* ---------- state ---------- */
+let view='home',mode='one',stream=null,shots=[],results=[],busy=0;
+const thumbUrl=p=>'thumb/'+p.replace(/\//g,'_');
+async function process(canvas){
+ const url=canvas.toDataURL('image/jpeg',0.7);
+ const r={url,cands:[],sel:0,item:null,q:''};results.push(r);
+ render();
+ await ready;
+ try{const vecs=await embed(canvas,canvas.width,canvas.height);r.cands=match(vecs)}catch(e){console.error(e)}
+ r.done=true;render();
+}
+async function handleFiles(files){
+ files=[...files].slice(0,mode==='multi'||view==='home'?MAXN:1);
+ if(!files.length)return;results=[];view='results';render();
+ for(const f of files){try{const u=URL.createObjectURL(f);const im=await loadImg(u);const cv=shrink(im,900);URL.revokeObjectURL(u);await process(cv)}catch(e){console.error(e)}}
+}
+/* ---------- camera ---------- */
+function updCam(){$('#cnt').textContent=mode==='multi'?t('count',shots.length):'';$('#done').style.display=mode==='multi'?'':'none';$('#done').disabled=!shots.length;
+ document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===mode));
+ $('#tray').style.display=mode==='multi'&&shots.length?'flex':'none';
+ $('#tray').innerHTML=shots.map(s=>'<img src="'+s.url+'">').join('')}
+async function openCam(){
+ shots=[];updCam();
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){fallbackCam();return}
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:960}},audio:false}).catch(()=>navigator.mediaDevices.getUserMedia({video:true,audio:false}));
+  const v=$('#vid');v.srcObject=stream;v.setAttribute('playsinline','');await v.play().catch(()=>{});
+  $('#cam').classList.add('on');
+ }catch(e){toast(t('camDenied'));fallbackCam()}
+}
+function closeCam(){if(stream){stream.getTracks().forEach(x=>x.stop());stream=null}$('#cam').classList.remove('on')}
+function fallbackCam(){$('#fileCam').value='';$('#fileCam').click()}
+$('#fileCam').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;const keep=mode;handleFilesCam(fs)};
+async function handleFilesCam(fs){ // single capture from native camera app: instant result
+ results=[];view='results';render();for(const f of fs.slice(0,1)){const u=URL.createObjectURL(f);const im=await loadImg(u);const cv=shrink(im,900);URL.revokeObjectURL(u);await process(cv)}}
+$('#shut').onclick=async()=>{
+ const v=$('#vid');if(!v.videoWidth)return;
+ if(mode==='multi'&&shots.length>=MAXN){toast(t('limit'));return}
+ $('#flash').classList.remove('go');void $('#flash').offsetWidth;$('#flash').classList.add('go');if(navigator.vibrate)navigator.vibrate(20);
+ const cv=shrink(v,900);
+ if(mode==='one'){closeCam();results=[];view='results';render();await process(cv)}
+ else{shots.push({cv,url:cv.toDataURL('image/jpeg',0.5)});updCam();if(shots.length>=MAXN)toast(t('limit'))}
+};
+$('#done').onclick=async()=>{if(!shots.length)return;const list=shots.map(s=>s.cv);closeCam();results=[];view='results';render();for(const c of list)await process(c)};
+$('#camx').onclick=()=>{closeCam()};
+document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;shots=mode==='one'?[]:shots;updCam()});
+$('#fileUp').onchange=e=>{const fs=[...e.target.files];e.target.value='';handleFiles(fs)};
+/* ---------- render ---------- */
+function codeHTML(r,i){const it=r.item;return '<span class="code'+(it?'':' empty')+'" data-copy="'+(it?esc(it.c):'')+'">'+(it?esc(it.c):t('noPick'))+'</span>'+(it?'<div class="cdesc">'+esc(it.d)+'</div><div class="copied">'+t('tapCopy')+'</div>':'')}
+function resHTML(r,i){
+ const single=results.length===1;
+ let h='<div class="card" data-r="'+i+'"><div class="row"><img class="you" src="'+r.url+'"><div class="codebox"><div class="codelbl">'+t('code')+'</div><div class="cb">'+codeHTML(r,i)+'</div></div></div>';
+ if(!r.done){h+='<div class="sum">'+t('scanning')+'</div></div>';return h}
+ if(!r.cands.length){h+='<div class="sum">'+t('noItems')+'</div></div>';return h}
+ const c=r.cands[r.sel];
+ h+='<div class="sum">'+t('by')+''+'</div><div class="strip">';
+ r.cands.forEach((x,k)=>{h+='<button class="sc'+(k===r.sel?' on':'')+'" data-sel="'+i+','+k+'"><img data-th="'+thumbOf(x)+'">'+'<span>'+esc(labelOf(x))+'</span></button>'});
+ h+='</div><input class="srch" data-q="'+i+'" placeholder="'+esc(t('search'))+'" value="'+esc(r.q)+'"><div class="vars" data-v="'+i+'">'+varsHTML(r)+'</div></div>';
+ return h}
+function varsHTML(r){const c=r.cands[r.sel];if(!c)return '';const q=r.q.trim().toLowerCase();let its=itemsOf(c);if(q)its=its.filter(x=>x[0].includes(q)||x[1].toLowerCase().includes(q));
+ return its.slice(0,300).map(x=>'<button class="v'+(r.item&&r.item.c===x[0]?' on':'')+'" data-pick="'+x[0]+'"><span class="c">'+x[0]+'</span><span class="d">'+esc(x[1])+(x[2]?' · '+esc(x[2]):'')+'</span></button>').join('')||'<div class="sum">'+t('noItems')+'</div>'}
+function render(){
+ const m=$('#main');
+ if(view==='home'){
+  m.innerHTML='<div class="hero"><h1>'+t('title')+'<b>'+t('title2')+'</b></h1><p>'+t('sub')+'</p></div>'+
+  '<button class="big" id="bCam"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span><div class="t">'+t('open')+'</div><div class="s">'+t('openS')+'</div></span></button>'+
+  '<button class="big" id="bUp"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></span><span><div class="t">'+t('up')+'</div><div class="s">'+t('upS')+'</div></span></button>'+
+  '<button class="inst" id="bInst" style="display:'+(canInstall()?'block':'none')+'">⬇ '+t('install')+'</button>';
+  $('#bCam').onclick=openCam;$('#bUp').onclick=()=>$('#fileUp').click();$('#bInst').onclick=doInstall;return}
+ let h='<div class="topbar"><button class="back" id="bBack">‹ '+t('newScan')+'</button><div style="color:var(--g4);font-size:14px">'+t('results')+' · '+t('items',results.length)+'</div></div>';
+ results.forEach((r,i)=>h+=resHTML(r,i));
+ if(results.length>1&&results.some(r=>r.item))h+='<button class="copyall" id="bAll">'+t('copyAll')+'</button>';
+ m.innerHTML=h;$('#bBack').onclick=()=>{view='home';results=[];render()};
+ const ba=$('#bAll');if(ba)ba.onclick=()=>copy(results.filter(r=>r.item).map((r,i)=>(i+1)+'. '+r.item.c+' '+r.item.d).join('\n'))}
+function copy(s){(navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).catch(()=>{const a=document.createElement('textarea');a.value=s;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()});toast(t('copied'))}
+$('#main').addEventListener('click',e=>{
+ const cp=e.target.closest('[data-copy]');if(cp&&cp.dataset.copy){copy(cp.dataset.copy);return}
+ const sel=e.target.closest('[data-sel]');if(sel){const [i,k]=sel.dataset.sel.split(',').map(Number);results[i].sel=k;results[i].item=null;const sc=$('#main').scrollTop;render();$('#main').scrollTop=sc;return}
+ const pk=e.target.closest('[data-pick]');if(pk){const card=pk.closest('[data-r]');const i=+card.dataset.r;const r=results[i];const c=r.cands[r.sel];const it=itemsOf(c).find(x=>x[0]===pk.dataset.pick);r.item={c:it[0],d:it[1]};
+  card.querySelector('.cb').innerHTML=codeHTML(r,i);card.querySelector('[data-v]').innerHTML=varsHTML(r);card.querySelector('.cb').scrollIntoView({block:'nearest',behavior:'smooth'});
+  if(navigator.vibrate)navigator.vibrate(15);const ba=$('#bAll');if(!ba&&results.length>1)render();return}});
+$('#main').addEventListener('input',e=>{const q=e.target.closest('[data-q]');if(!q)return;const r=results[+q.dataset.q];r.q=q.value;q.closest('[data-r]').querySelector('[data-v]').innerHTML=varsHTML(r)});
+/* ---------- install ---------- */
+let dip=null;const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+function canInstall(){return !standalone&&(dip||isIOS)}
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;if(view==='home')render()});
+window.addEventListener('appinstalled',()=>{dip=null;if(view==='home')render()});
+async function doInstall(){if(dip){dip.prompt();await dip.userChoice.catch(()=>{});dip=null;render()}else if(isIOS){$('#sheet').classList.add('on')}}
+$('#sheetok').onclick=()=>$('#sheet').classList.remove('on');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+new MutationObserver(()=>{if(TH&&document.querySelector('img[data-th]'))hydrate()}).observe(document.getElementById('main'),{childList:true,subtree:true});
+/* ---------- boot ---------- */
+applyLang();
+ready=init().catch(e=>{console.error(e);$('#loadt').textContent=t('loadErr');$('#bar').style.width='0'});
+window.__app={get results(){return results},get D(){return D},embedFile:async f=>{await ready;const u=URL.createObjectURL(f);const im=await loadImg(u);const cv=shrink(im,900);return match(await embed(cv,cv.width,cv.height))}};
+</script></body></html>
